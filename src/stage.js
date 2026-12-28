@@ -39,7 +39,9 @@ export function renderFlight({ stage, chapters: textHost }, chapters, reducedMot
     const img = el("img");
     img.alt = "";
     img.loading = "lazy";
-    img.src = c.poster;
+    // Show the clip's own first frame while it loads: the poster is a later frame and would flash.
+    const still = c.clip ? c.clip.replace(/\.mp4$/, ".first.jpg") : c.poster;
+    img.src = still;
     img.addEventListener("error", () => img.remove());
     layer.append(img);
 
@@ -48,7 +50,7 @@ export function renderFlight({ stage, chapters: textHost }, chapters, reducedMot
       v.muted = true;
       v.playsInline = true;
       v.preload = "none";
-      v.poster = c.poster;
+      v.poster = still;
       v.dataset.src = c.clip;
       v.addEventListener("error", () => {
         v.remove();
@@ -131,6 +133,8 @@ export function renderFlight({ stage, chapters: textHost }, chapters, reducedMot
         v.play().catch(() => {});
       } else {
         v.pause();
+        // Rewind once it has faded out, so coming back never shows the old end frame.
+        if (v.currentTime) setTimeout(() => { if (current !== n) v.currentTime = 0; }, 400);
       }
     });
     if (!videoOf(i)) scheduleDwell();

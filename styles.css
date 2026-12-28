@@ -16,6 +16,7 @@
   --panel-r: 20px;
   --pill-r: 999px;
   --gutter: 20px;
+  --bar-h: 76px;
   --display: "Fraunces", "Iowan Old Style", Georgia, "Times New Roman", serif;
   --text: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --ar: "Amiri", "Alexandria", serif;
@@ -38,6 +39,9 @@ h1, h2 { font-family: var(--display); font-weight: 600; font-variation-settings:
   padding: 14px var(--gutter); pointer-events: none;
 }
 .bar > * { pointer-events: auto; }
+/* once the page moves, the header gets its own band so content never runs under the logo */
+.bar.lifted { background: var(--bg); pointer-events: auto; }
+.bar.lifted.on-dark { background: var(--ink); }
 .mark, .links a { color: var(--ink); text-decoration: none; transition: color .2s; }
 .mark { display: block; height: 30px; }
 .mark img { height: 100%; width: auto; display: block; }
@@ -122,9 +126,10 @@ body.menu-open .menu-btn span:last-child { transform: translateY(-3.75px) rotate
 /* flight (dark cinema band) */
 .flight { position: relative; background: #17120F; color: var(--bg); }
 .stage { position: sticky; top: 0; height: 100dvh; overflow: hidden; z-index: 0; background: #17120F; }
-.layer { position: absolute; inset: 0; opacity: 0; transition: opacity .5s; }
-.layer.on { opacity: 1; }
-.layer img, .layer video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+/* the old picture stays solid underneath until the new one has faded in over it */
+.layer { position: absolute; inset: 0; opacity: 0; transition: opacity 0s .3s; }
+.layer.on { opacity: 1; z-index: 1; transition: opacity .3s; }
+.layer img, .layer video { position: absolute; left: 0; top: var(--bar-h); width: 100%; height: calc(100% - var(--bar-h)); object-fit: contain; }
 .ambient { position: absolute; inset: 0; width: 100%; height: 100%; filter: blur(60px) saturate(1.25) brightness(.55); transform: scale(1.4); }
 .layer.still.on img { animation: drift 14s ease-out forwards; }
 @keyframes drift { from { transform: scale(1); } to { transform: scale(1.03); } }

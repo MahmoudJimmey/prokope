@@ -31,6 +31,7 @@ function initMenu() {
   const darkSections = [$("flight"), $("contact")];
   const onScroll = () => {
     bar.classList.toggle("scrolled", window.scrollY > 300);
+    bar.classList.toggle("lifted", window.scrollY > 8);
     const y = 30;
     const dark = darkSections.some((s) => {
       if (!s || s.hidden) return false;
