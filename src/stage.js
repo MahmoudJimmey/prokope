@@ -1,5 +1,7 @@
 const BADGE = { "in-progress": "In progress", coming: "Coming soon" };
-const STILL_DWELL_MS = 2800;
+const STILL_SECONDS = 2.8;
+const MOVE_IN = 0.2; // share of a clip spent bringing the text in
+const MOVE_OUT = 0.8; // and the point where it starts to leave
 const RESUME_AFTER_INPUT_MS = 2500;
 const USER_EVENTS = ["wheel", "touchstart", "keydown", "pointerdown"];
 
@@ -31,7 +33,6 @@ export function renderFlight({ stage, chapters: textHost }, chapters, reducedMot
   let current = 0;
   let userHold = false;
   let finished = false;
-  let dwellTimer = null;
   let holdTimer = null;
 
   const layers = chapters.map((c) => {
@@ -55,7 +56,6 @@ export function renderFlight({ stage, chapters: textHost }, chapters, reducedMot
       v.addEventListener("error", () => {
         v.remove();
         layer.append(el("span", "badge", BADGE["in-progress"]));
-        if (c.id === current) scheduleDwell();
       });
       v.addEventListener("ended", () => onVideoEnded(c.id, v));
       layer.append(v);
@@ -84,43 +84,63 @@ export function renderFlight({ stage, chapters: textHost }, chapters, reducedMot
     return r.top < window.innerHeight * 0.5 && r.bottom > window.innerHeight * 0.5;
   };
 
-  function clearDwell() {
-    clearTimeout(dwellTimer);
-    dwellTimer = null;
-  }
-
-  function scheduleDwell(ms = STILL_DWELL_MS) {
-    clearDwell();
-    if (reducedMotion || finished) return;
-    dwellTimer = setTimeout(() => {
-      if (userHold) return;
-      if (!inFlight()) return scheduleDwell(1000);
-      advance();
-    }, ms);
-  }
-
-  function advance() {
-    if (reducedMotion || finished || userHold) return;
-    const next = current + 1;
-    if (next < blocks.length) {
-      blocks[next].scrollIntoView({ behavior: "smooth", block: "start" });
-    } else {
-      finished = true;
-      document.getElementById("work")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  // Each chapter is timed to its clip: the text rises in, holds still while the picture gets
+  // attention, then moves on so the next chapter arrives as the clip ends. The video never stops.
+  let glideRaf = 0;
+  let last = 0;
+  let clock = 0;
+  let resync = true;
+  let startAt = 0;
+  const ease = (x) => x * x * (3 - 2 * x);
+  // where the page sits, in screens from the chapter's top, for a clip progress of 0..1
+  const offsetAt = (p) =>
+    p < MOVE_IN ? -0.5 * (1 - ease(p / MOVE_IN)) : p > MOVE_OUT ? 0.5 * ease((p - MOVE_OUT) / (1 - MOVE_OUT)) : 0;
+  // and back again, so a reader who scrolled is picked up from where they are
+  const progressAt = (o) => (o < -0.02 ? MOVE_IN * (1 + o / 0.5) : o > 0.02 ? MOVE_OUT + (1 - MOVE_OUT) * Math.min(o / 0.5, 1) : MOVE_IN);
+  function glide(t) {
+    glideRaf = requestAnimationFrame(glide);
+    const dt = Math.min(t - last, 100) / 1000;
+    last = t;
+    if (userHold) resync = true;
+    if (userHold || finished || t < startAt || !inFlight()) return;
+    const v = videoOf(current);
+    if (v && !v.ended && (v.paused || v.readyState < 3)) return; // still loading: wait for the picture
+    const seconds = (v && v.duration) || STILL_SECONDS;
+    const vh = window.innerHeight;
+    const top = blocks[current].getBoundingClientRect().top + window.scrollY;
+    if (resync) {
+      clock = progressAt((window.scrollY - top) / vh) * seconds;
+      resync = false;
     }
+    clock += dt;
+    const p = Math.min(clock / seconds, 1);
+    let target = top + offsetAt(p) * vh + (p === 1 ? 2 : 0); // the 2px tips over into the next chapter
+    if (current === blocks.length - 1) {
+      target = Math.min(target, top);
+      if (p === 1 && (!v || v.ended)) return leave();
+    }
+    if (target > window.scrollY) window.scrollTo({ top: target, behavior: "instant" });
+  }
+
+  function leave() {
+    finished = true;
+    document.getElementById("work")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function onVideoEnded(id, v) {
     if (id !== current) return;
-    if (!reducedMotion && !userHold && !finished && inFlight()) return advance();
-    // Held by the reader: stay frozen on the last frame, which is where the next chapter begins.
+    // Gliding: hold the last frame for the instant before the next chapter takes over.
+    // Reader in control (or gliding elsewhere): loop, so the picture never stops.
+    if (!userHold && !finished && inFlight()) return;
+    v.currentTime = 0;
+    v.play().catch(() => {});
   }
 
   const activate = (i) => {
     const changed = i !== current;
     current = i;
+    if (changed) clock = 0;
     finished = false;
-    clearDwell();
     load(i);
     load(i + 1);
     layers.forEach((layer, n) => {
@@ -136,21 +156,14 @@ export function renderFlight({ stage, chapters: textHost }, chapters, reducedMot
         if (v.currentTime) setTimeout(() => { if (current !== n) v.currentTime = 0; }, 400);
       }
     });
-    if (!videoOf(i)) scheduleDwell();
   };
 
   const onUserInput = () => {
     userHold = true;
-    clearDwell();
+    const v = videoOf(current);
+    if (v && v.ended) onVideoEnded(current, v);
     clearTimeout(holdTimer);
-    holdTimer = setTimeout(() => {
-      userHold = false;
-      if (reducedMotion) return;
-      const v = videoOf(current);
-      if (!v) return scheduleDwell(1200);
-      if (v.ended) advance();
-      else v.play().catch(() => {});
-    }, RESUME_AFTER_INPUT_MS);
+    holdTimer = setTimeout(() => (userHold = false), RESUME_AFTER_INPUT_MS);
   };
   USER_EVENTS.forEach((ev) => window.addEventListener(ev, onUserInput, { passive: true }));
 
@@ -179,10 +192,14 @@ export function renderFlight({ stage, chapters: textHost }, chapters, reducedMot
   teardown = () => {
     observer.disconnect();
     cancelAnimationFrame(ambientRaf);
-    clearDwell();
+    cancelAnimationFrame(glideRaf);
     clearTimeout(holdTimer);
     USER_EVENTS.forEach((ev) => window.removeEventListener(ev, onUserInput));
   };
 
   activate(0);
+  if (!reducedMotion) {
+    startAt = performance.now() + 900; // let the jump into the flight finish first
+    glideRaf = requestAnimationFrame(glide);
+  }
 }
