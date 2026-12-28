@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>prokope | AI Video, Cairo</title>
+  <meta name="description" content="prokope makes AI video, automation and marketing from Cairo. Watch one product fly through every kind of video, then get an instant price.">
+  <meta name="theme-color" content="#F4EDE0">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500&family=Amiri:wght@700&family=Alexandria:wght@400;500&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="bar" id="bar">
+    <a class="mark" href="#top" aria-label="prokope, home"><img class="on-paper" src="assets/brand/prokope-wordmark-onpaper.svg" alt="prokope"><img class="on-ink" src="assets/brand/prokope-wordmark-onink.svg" alt="" aria-hidden="true"></a>
+    <nav class="links" aria-label="Main">
+      <a href="#intro">Flight</a>
+      <a href="#work">Work</a>
+      <a href="#quote">Price</a>
+    </nav>
+    <div class="cur" role="group" aria-label="Currency">
+      <button type="button" data-cur="USD" aria-pressed="false">USD</button>
+      <button type="button" data-cur="EGP" aria-pressed="false">EGP</button>
+    </div>
+    <button type="button" class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+  </header>
+
+  <div class="overlay" id="overlay" hidden>
+    <nav aria-label="Menu">
+      <a href="#intro">Flight</a>
+      <a href="#work">Work</a>
+      <a href="#quote">Price</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+
+  <main id="top">
+    <div class="hero-track" id="hero-track">
+      <section class="hero" aria-label="Intro">
+        <div class="hero-copy">
+          <h1>Your product<br>is not selling?</h1>
+          <div class="hero-cta">
+            <a class="cta" href="#intro">Watch it come alive</a>
+            <a class="ghost" href="#quote">Get a price</a>
+          </div>
+        </div>
+        <figure class="reel">
+          <picture>
+            <source media="(min-width: 900px)" srcset="assets/hero-before-wide.jpg">
+            <img src="clips/beauty/0-pain.jpg" alt="Two flat catalog photos: a perfume bottle and a silver sedan, before any video">
+          </picture>
+        </figure>
+      </section>
+      <div class="band" aria-hidden="true">
+        <div class="band-track"><span>prokope <b>&mdash;</b> AI video <b>&mdash;</b> Cairo <b>&mdash;</b>&nbsp;</span><span>prokope <b>&mdash;</b> AI video <b>&mdash;</b> Cairo <b>&mdash;</b>&nbsp;</span></div>
+      </div>
+    </div>
+
+    <section class="intro" id="intro">
+      <div class="intro-grid">
+        <h2 class="statement reveal">Pick your world and watch one product fly through everything I can make.</h2>
+      </div>
+            <div class="worlds" id="worlds" aria-label="Choose your world"></div>
+      <p class="alt"><a href="#quote">Not here? Skip to the price</a></p>
+    </section>
+
+    <section class="flight" id="flight" hidden>
+      <div class="stage" id="stage" aria-hidden="true"></div>
+      <div class="chapters" id="chapters"></div>
+    </section>
+
+    <section class="work" id="work">
+      <p class="eyebrow">What I make</p>
+      <ol class="rows">
+        <li class="row reveal"><span class="n">01</span><span class="t">Product images &amp; ads</span><span class="d">Stills and short ad clips</span></li>
+        <li class="row reveal"><span class="n">02</span><span class="t">UGC-style videos</span><span class="d">A person presenting your product</span></li>
+        <li class="row reveal"><span class="n">03</span><span class="t">Cinematic scenes</span><span class="d">Camera moves, shot sizes, mood</span></li>
+        <li class="row reveal soon"><span class="n">04</span><span class="t">Brand films</span><span class="d">Story, voice and music &middot; coming soon</span></li>
+        <li class="row reveal soon"><span class="n">05</span><span class="t">Content on autopilot</span><span class="d">A month of posts, automated &middot; coming soon</span></li>
+      </ol>
+    </section>
+
+    <section class="quote" id="quote">
+      <div class="quote-head">
+        <p class="eyebrow">Start small</p>
+        <h2>Got a video idea? Price it in 20 seconds.</h2>
+        <p class="sub">Move the dials. The estimate updates live. Final quote after we talk.</p>
+      </div>
+
+      <div class="quote-grid">
+        <form class="dials" id="dials" onsubmit="return false">
+          <fieldset>
+            <legend>Length</legend>
+            <label class="chip"><input type="radio" name="length" value="8"> <span>5-8 s</span></label>
+            <label class="chip"><input type="radio" name="length" value="15" checked> <span>15 s</span></label>
+            <label class="chip"><input type="radio" name="length" value="30"> <span>30 s</span></label>
+            <p class="hint">Need 60 s or more? Send me the idea and I'll quote it.</p>
+          </fieldset>
+          <fieldset>
+            <legend>Format</legend>
+            <select id="format" aria-label="Format">
+              <option value="vertical">Vertical (Reels, TikTok)</option>
+              <option value="wide">Wide (YouTube, web)</option>
+              <option value="both">Both</option>
+            </select>
+          </fieldset>
+          <fieldset>
+            <legend>Style</legend>
+            <label class="check"><input type="checkbox" id="ugc"> <span>Person on camera (UGC-style)</span></label>
+          </fieldset>
+          <fieldset>
+            <legend>Extras</legend>
+            <label class="check"><input type="checkbox" name="extra" value="voice"> <span>Voiceover</span></label>
+            <label class="check"><input type="checkbox" name="extra" value="music"> <span>Music</span></label>
+            <label class="check"><input type="checkbox" name="extra" value="captions"> <span>Captions</span></label>
+            <label class="check"><input type="checkbox" id="rush"> <span>Rush delivery (under 48 h)</span></label>
+          </fieldset>
+          <fieldset>
+            <legend>Extra versions</legend>
+            <div class="stepper">
+              <button type="button" id="v-minus" aria-label="Fewer versions">-</button>
+              <output id="v-count">0</output>
+              <button type="button" id="v-plus" aria-label="More versions">+</button>
+            </div>
+          </fieldset>
+        </form>
+
+        <div class="summary">
+          <p class="label">Estimate</p>
+          <p class="total" id="total" aria-live="polite"></p>
+          <ul class="lines" id="lines"></ul>
+          <p class="hint" id="total-note">Estimate only. Final quote after we talk.</p>
+
+          <form class="send" id="send" novalidate>
+            <label>Your name<input id="f-name" autocomplete="name" required></label>
+            <label>WhatsApp or email<input id="f-contact" autocomplete="off" required></label>
+            <label>Your idea (what is the product, what should the video do?)
+              <textarea id="f-idea" rows="3"></textarea>
+            </label>
+            <p class="error" id="f-error" role="alert" hidden></p>
+            <button type="submit" class="cta">Send my idea on WhatsApp</button>
+          </form>
+        </div>
+      </div>
+    </section>
+    <section class="who" id="who">
+      <img class="who-photo reveal" src="assets/founder.jpg" alt="Mahmoud Gamal, founder of prokope, AI video maker based in Cairo" width="1000" height="1250" loading="lazy">
+      <div class="who-text reveal">
+        <p class="eyebrow">Founder</p>
+        <h2>I&rsquo;m Mahmoud. I make product videos and ads with AI.</h2>
+        <p class="side">Based in Cairo, working with brands anywhere. Send me an idea and I&rsquo;ll answer on WhatsApp myself.</p>
+        <a class="cta" href="https://wa.me/201090113777?text=Hi%20Mahmoud%2C%20I%20saw%20prokope.">Message me on WhatsApp</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot" id="contact">
+    <h2 class="foot-title">Let&rsquo;s work<br>together</h2>
+    <a class="round magnetic" href="#quote"><span>Get a price</span></a>
+    <p class="legal">All clips are AI-generated demo concepts made by prokope. The perfume bottle and the creator are invented. Nissan and other brand names belong to their owners; there is no affiliation or endorsement.</p>
+    <div class="foot-meta">
+      <p><span class="k">WhatsApp</span><a href="https://wa.me/201090113777">+20 109 011 3777</a></p>
+      <p><span class="k">Cairo, local time</span><span id="local-time">--</span></p>
+    </div>
+  </footer>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

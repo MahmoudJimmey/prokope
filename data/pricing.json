@@ -1,0 +1,35 @@
+{
+ "approved": true,
+ "tables": {
+  "USD": {
+   "base": {
+    "8": 80,
+    "15": 200,
+    "30": 375
+   },
+   "ugc": 115,
+   "extras": {
+    "voice": 30,
+    "music": 30,
+    "captions": 30
+   },
+   "versionRate": 0.4,
+   "rushRate": 0.3
+  },
+  "EGP": {
+   "base": {
+    "8": "TBD",
+    "15": "TBD",
+    "30": "TBD"
+   },
+   "ugc": "TBD",
+   "extras": {
+    "voice": "TBD",
+    "music": "TBD",
+    "captions": "TBD"
+   },
+   "versionRate": 0.4,
+   "rushRate": 0.3
+  }
+ }
+}

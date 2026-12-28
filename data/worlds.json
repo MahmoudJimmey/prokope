@@ -1,0 +1,90 @@
+{
+  "lines": [
+    "Great product. Flat photo. Nobody stops scrolling.",
+    "What if it moved?",
+    "One photo isn't a campaign.",
+    "Ads with real faces sell. Hiring creators is slow.",
+    "Where does your brand live?",
+    "A story, not just a product.",
+    "...or a month of content, on autopilot.",
+    "Start small. Got a video idea?"
+  ],
+  "worlds": [
+    {
+      "id": "beauty",
+      "name": "Beauty",
+      "blurb": "Perfume, skincare, makeup",
+      "chapters": [
+        {
+          "slug": "0-pain",
+          "kind": "still"
+        },
+        {
+          "slug": "1-spark",
+          "kind": "video"
+        },
+        {
+          "slug": "2-ads",
+          "kind": "video"
+        },
+        {
+          "slug": "3-people",
+          "kind": "video",
+          "note": "AI-generated creator"
+        },
+        {
+          "slug": "4-world",
+          "kind": "video"
+        }
+      ]
+    },
+    {
+      "id": "cars",
+      "name": "Cars",
+      "blurb": "Dealers, detailing, service centers",
+      "chapters": [
+        {
+          "slug": "0-pain",
+          "kind": "still"
+        },
+        {
+          "slug": "1-spark",
+          "kind": "video"
+        },
+        {
+          "slug": "2-ads",
+          "kind": "video"
+        },
+        {
+          "slug": "3-people",
+          "kind": "video",
+          "note": "AI-generated creator"
+        },
+        {
+          "slug": "4-world",
+          "kind": "video"
+        }
+      ]
+    }
+  ],
+  "shared": [
+    {
+      "slug": "5-story",
+      "kind": "video",
+      "note": "Edited from the clips above",
+      "wide": true
+    },
+    {
+      "slug": "6-engine",
+      "kind": "video",
+      "note": "All clips, played together",
+      "wide": true
+    },
+    {
+      "slug": "7-landing",
+      "kind": "video",
+      "note": "Beauty and Cars, side by side",
+      "wide": true
+    }
+  ]
+}
