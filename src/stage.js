@@ -1,7 +1,7 @@
 const BADGE = { "in-progress": "In progress", coming: "Coming soon" };
 const STILL_SECONDS = 2.8;
-const MOVE_IN = 0.2; // share of a clip spent bringing the text in
-const MOVE_OUT = 0.8; // and the point where it starts to leave
+const CLIP_SECONDS = 3; // until a clip reports its own length
+const MOVE_SECONDS = 1.3; // one move from a chapter's text to the next
 const RESUME_AFTER_INPUT_MS = 2500;
 const USER_EVENTS = ["wheel", "touchstart", "keydown", "pointerdown"];
 
@@ -76,7 +76,10 @@ export function renderFlight({ stage, chapters: textHost }, chapters, reducedMot
 
   const load = (i) => {
     const v = videoOf(i);
-    if (v && !v.src) v.src = v.dataset.src;
+    if (v && !v.src) {
+      v.preload = "auto"; // fetch ahead, so the next clip is ready when the move reaches it
+      v.src = v.dataset.src;
+    }
   };
 
   const inFlight = () => {
@@ -84,40 +87,50 @@ export function renderFlight({ stage, chapters: textHost }, chapters, reducedMot
     return r.top < window.innerHeight * 0.5 && r.bottom > window.innerHeight * 0.5;
   };
 
-  // Each chapter is timed to its clip: the text rises in, holds still while the picture gets
-  // attention, then moves on so the next chapter arrives as the clip ends. The video never stops.
+  // One stop per chapter. The text rests in the middle while its clip plays, then a single eased
+  // move carries the page to the next chapter. The next clip starts halfway through that move,
+  // so the motion never halts between chapters and the video never stops.
   let glideRaf = 0;
   let last = 0;
-  let clock = 0;
+  let clock = 0; // seconds into the current chapter
   let resync = true;
   let startAt = 0;
+  const half = MOVE_SECONDS / 2;
   const ease = (x) => x * x * (3 - 2 * x);
-  // where the page sits, in screens from the chapter's top, for a clip progress of 0..1
-  const offsetAt = (p) =>
-    p < MOVE_IN ? -0.5 * (1 - ease(p / MOVE_IN)) : p > MOVE_OUT ? 0.5 * ease((p - MOVE_OUT) / (1 - MOVE_OUT)) : 0;
+  const unease = (y) => 0.5 - Math.sin(Math.asin(1 - 2 * y) / 3);
+  // where the page sits, in screens from the chapter's top: -0.5 as it arrives, 0 resting, 0.5 as it hands over
+  const offsetAt = (t, seconds) =>
+    t < half ? ease(0.5 + t / MOVE_SECONDS) - 1 : t > seconds - half ? ease((t - seconds + half) / MOVE_SECONDS) : 0;
   // and back again, so a reader who scrolled is picked up from where they are
-  const progressAt = (o) => (o < -0.02 ? MOVE_IN * (1 + o / 0.5) : o > 0.02 ? MOVE_OUT + (1 - MOVE_OUT) * Math.min(o / 0.5, 1) : MOVE_IN);
-  function glide(t) {
+  const timeAt = (o, seconds) => {
+    if (o < -0.02) return (unease(Math.max(1 + o, 0.5)) - 0.5) * MOVE_SECONDS;
+    if (o > 0.02) return seconds - half + unease(Math.min(o, 0.5)) * MOVE_SECONDS;
+    return half;
+  };
+  function glide(now) {
     glideRaf = requestAnimationFrame(glide);
-    const dt = Math.min(t - last, 100) / 1000;
-    last = t;
+    const dt = Math.min(now - last, 100) / 1000;
+    last = now;
     if (userHold) resync = true;
-    if (userHold || finished || t < startAt || !inFlight()) return;
+    if (userHold || finished || now < startAt || !inFlight()) return;
     const v = videoOf(current);
-    if (v && !v.ended && (v.paused || v.readyState < 3)) return; // still loading: wait for the picture
-    const seconds = (v && v.duration) || STILL_SECONDS;
+    const seconds = (v && v.duration) || (v ? CLIP_SECONDS : STILL_SECONDS);
     const vh = window.innerHeight;
     const top = blocks[current].getBoundingClientRect().top + window.scrollY;
     if (resync) {
-      clock = progressAt((window.scrollY - top) / vh) * seconds;
+      clock = timeAt((window.scrollY - top) / vh, seconds);
       resync = false;
     }
     clock += dt;
-    const p = Math.min(clock / seconds, 1);
-    let target = top + offsetAt(p) * vh + (p === 1 ? 2 : 0); // the 2px tips over into the next chapter
+    // A slow clip is only ever waited for while the text is resting, never in the middle of a move.
+    if (v && clock > half && !v.ended && (v.readyState < 3 || v.currentTime < seconds - half - 0.15)) {
+      clock = Math.min(clock, seconds - half);
+    }
+    const t = Math.min(clock, seconds);
+    let target = top + offsetAt(t, seconds) * vh + (t === seconds ? 2 : 0); // the 2px tips over into the next chapter
     if (current === blocks.length - 1) {
       target = Math.min(target, top);
-      if (p === 1 && (!v || v.ended)) return leave();
+      if (t === seconds && (!v || v.ended)) return leave();
     }
     if (target > window.scrollY) window.scrollTo({ top: target, behavior: "instant" });
   }
