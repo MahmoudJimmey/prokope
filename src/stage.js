@@ -67,7 +67,6 @@ export function renderFlight({ stage, chapters: textHost }, chapters, reducedMot
     const block = el("article", "chapter");
     block.dataset.id = String(c.id);
     block.append(el("p", "no", `Chapter ${c.id + 1}`), el("p", "line", c.line));
-    if (c.note) block.append(el("p", "note", c.note));
     textHost.append(block);
     return layer;
   });
